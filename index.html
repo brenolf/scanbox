@@ -7,7 +7,7 @@
     <meta name="description" content="A private, browser-based DICOM image viewer. Your scans stay on your device." />
     <title>Scanbox — Your scans, in focus</title>
     <link rel="icon" type="image/svg+xml" href="./scanbox.svg" />
-    <script type="module" crossorigin src="./assets/index-CJk-mVui.js"></script>
+    <script type="module" crossorigin src="./assets/index-Cfc1rIHP.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-B1RaFMFU.css">
   </head>
   <body>
@@ -18,8 +18,8 @@
         </a>
         <div class="privacy"><span class="privacy-dot"></span> PRIVATE BY DESIGN <span class="privacy-sep">·</span> FILES STAY ON THIS DEVICE</div>
         <button class="button button-dark header-open" id="openButton">Open scans <span aria-hidden="true">↗</span></button>
-        <input id="fileInput" type="file" accept=".dcm,.dicom,application/dicom" multiple hidden />
-        <input id="folderInput" type="file" accept=".dcm,.dicom,application/dicom" webkitdirectory multiple hidden />
+        <input id="fileInput" type="file" accept=".dcm,.dicom,.zip,application/dicom,application/zip" multiple hidden />
+        <input id="folderInput" type="file" accept=".dcm,.dicom,.zip,application/dicom,application/zip" webkitdirectory multiple hidden />
       </header>
 
       <main>
@@ -32,7 +32,7 @@
         <section class="workspace" aria-label="DICOM image viewer">
           <div class="viewer">
             <div class="viewer-top">
-              <div class="file-details"><span class="file-icon">▧</span><div><strong id="fileName">Ready when you are</strong><small id="fileMeta">DICOM files · .dcm, .dicom</small></div></div>
+              <div class="file-details"><span class="file-icon">▧</span><div><strong id="fileName">Ready when you are</strong><small id="fileMeta">DICOM files · .dcm, .dicom, .zip</small></div></div>
               <div class="viewer-actions"><button class="icon-button" id="focusButton" aria-label="Enter focus mode" title="Focus mode">⛶</button><button class="icon-button" id="infoButton" aria-label="Show image details" title="Image details">ⓘ</button></div>
             </div>
             <div class="image-stage" id="imageStage" tabindex="0" aria-label="Image canvas">
@@ -40,7 +40,7 @@
               <div class="empty-state" id="emptyState">
                 <div class="empty-art"><div class="art-sun"></div><div class="art-ring"></div><div class="art-card"></div><span class="art-plus">+</span></div>
                 <h2>Your image, in focus.</h2>
-                <p>Drop a DICOM file here or open one from your device.</p>
+                <p>Drop DICOM files or a ZIP archive here, or choose from your device.</p>
                 <div class="empty-actions"><button class="button button-orange" id="emptyOpen">Choose a file</button><button class="button button-outline" id="folderButton">Open a folder</button></div>
                 <span class="local-note"><span class="privacy-dot"></span> Processed locally in your browser</span>
               </div>

@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#e2e2df" />
-    <meta name="description" content="A private, browser-based DICOM image viewer. Your scans stay on your device." />
+    <meta name="description" content="A private way to explore your medical scans. Your files stay on your device." />
     <title>Scanbox — Your scans, in focus</title>
     <link rel="icon" type="image/svg+xml" href="./scanbox.svg" />
     <link rel="manifest" href="./manifest.webmanifest" />
@@ -27,15 +27,15 @@
 
       <main>
         <section class="intro">
-          <div class="eyebrow"><span>YOUR DICOM VIEWER</span><span class="eyebrow-line"></span><span>NO UPLOADS. NO ACCOUNT.</span></div>
-          <h1>See the whole<br /><span>picture.</span></h1>
-          <p class="intro-copy">A calmer way to look through medical images.<br class="desktop-break" /> Open a scan and keep it right here, on your device.</p>
+          <div class="eyebrow"><span>MEDICAL SCANS, MADE SIMPLE</span><span class="eyebrow-line"></span><span>PRIVATE BY DESIGN</span></div>
+          <h1>A closer look<br /><span>at your scans.</span></h1>
+          <p class="intro-copy">Explore images from your doctor, hospital, or imaging center.<br class="desktop-break" /> Browse your scans privately, right on your device.</p>
         </section>
 
         <section class="workspace" aria-label="DICOM image viewer">
           <div class="viewer">
             <div class="viewer-top">
-              <div class="file-details"><span class="file-icon">▧</span><div><strong id="fileName">Ready when you are</strong><small id="fileMeta">DICOM files · .dcm, .dicom, .zip</small></div></div>
+              <div class="file-details"><span class="file-icon">▧</span><div><strong id="fileName">Ready when you are</strong><small id="fileMeta">Medical scan files · .dcm, .dicom, .zip</small></div></div>
               <div class="viewer-actions"><button class="icon-button" id="appViewButton" aria-label="Enter app view" title="App view">⤢</button><button class="icon-button" id="infoButton" aria-label="Show image details" title="Image details">ⓘ</button></div>
             </div>
             <div class="image-stage" id="imageStage" tabindex="0" aria-label="Image canvas">
@@ -43,7 +43,7 @@
               <div class="empty-state" id="emptyState">
                 <div class="empty-art"><div class="art-sun"></div><div class="art-ring"></div><div class="art-card"></div><span class="art-plus">+</span></div>
                 <h2>Your image, in focus.</h2>
-                <p>Drop DICOM files or a ZIP archive here, or choose from your device.</p>
+                <p>Open scan files from your device, or drop them here. ZIP archives work too.</p>
                 <div class="empty-actions"><button class="button button-orange" id="emptyOpen">Choose a file</button><button class="button button-outline" id="folderButton">Open a folder</button></div>
                 <span class="local-note"><span class="privacy-dot"></span> Processed locally in your browser</span>
               </div>

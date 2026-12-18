@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#e2e2df" />
+    <meta name="description" content="A private, browser-based DICOM image viewer. Your scans stay on your device." />
+    <title>Scanbox — Your scans, in focus</title>
+    <link rel="icon" type="image/svg+xml" href="./scanbox.svg" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Scanbox home">
+          <img src="/scanbox.svg" alt="" /><span>scanbox</span>
+        </a>
+        <div class="privacy"><span class="privacy-dot"></span> PRIVATE BY DESIGN <span class="privacy-sep">·</span> FILES STAY ON THIS DEVICE</div>
+        <button class="button button-dark header-open" id="openButton">Open scans <span aria-hidden="true">↗</span></button>
+        <input id="fileInput" type="file" accept=".dcm,.dicom,application/dicom" multiple hidden />
+        <input id="folderInput" type="file" accept=".dcm,.dicom,application/dicom" webkitdirectory multiple hidden />
+      </header>
+
+      <main>
+        <section class="intro">
+          <div class="eyebrow"><span>YOUR DICOM VIEWER</span><span class="eyebrow-line"></span><span>NO UPLOADS. NO ACCOUNT.</span></div>
+          <h1>See the whole<br /><span>picture.</span></h1>
+          <p class="intro-copy">A calmer way to look through medical images.<br class="desktop-break" /> Open a scan and keep it right here, on your device.</p>
+        </section>
+
+        <section class="workspace" aria-label="DICOM image viewer">
+          <div class="viewer">
+            <div class="viewer-top">
+              <div class="file-details"><span class="file-icon">▧</span><div><strong id="fileName">Ready when you are</strong><small id="fileMeta">DICOM files · .dcm, .dicom</small></div></div>
+              <button class="icon-button" id="infoButton" aria-label="Show image details" title="Image details">ⓘ</button>
+            </div>
+            <div class="image-stage" id="imageStage" tabindex="0" aria-label="Image canvas">
+              <canvas id="imageCanvas"></canvas>
+              <div class="empty-state" id="emptyState">
+                <div class="empty-art"><div class="art-sun"></div><div class="art-ring"></div><div class="art-card"></div><span class="art-plus">+</span></div>
+                <h2>Your image, in focus.</h2>
+                <p>Drop a DICOM file here or open one from your device.</p>
+                <div class="empty-actions"><button class="button button-orange" id="emptyOpen">Choose a file</button><button class="button button-outline" id="folderButton">Open a folder</button></div>
+                <span class="local-note"><span class="privacy-dot"></span> Processed locally in your browser</span>
+              </div>
+              <div class="image-hint" id="imageHint" hidden>Drag to pan <span>·</span> Scroll or pinch to zoom</div>
+              <aside class="metadata" id="metadata" hidden><div class="metadata-heading">IMAGE DETAILS <button id="closeInfo" aria-label="Close details">×</button></div><div id="metadataContent"></div></aside>
+            </div>
+            <div class="viewer-controls">
+              <div class="control-group file-nav"><button class="control-button" id="prevFile" aria-label="Previous file">←</button><button class="control-button" id="nextFile" aria-label="Next file">→</button><span class="counter" id="fileCounter">No scan loaded</span></div>
+              <div class="control-group frame-control"><button class="control-button" id="prevFrame" aria-label="Previous frame">−</button><input id="frameSlider" type="range" min="0" max="0" value="0" aria-label="Image frame" /><button class="control-button" id="nextFrame" aria-label="Next frame">+</button><span class="counter" id="frameCounter">Frame — / —</span></div>
+              <div class="control-group zoom-control"><button class="control-button" id="zoomOut" aria-label="Zoom out">−</button><span class="counter" id="zoomLabel">Fit</span><button class="control-button" id="zoomIn" aria-label="Zoom in">+</button></div>
+            </div>
+          </div>
+          <div class="tool-strip">
+            <div class="tool-label"><span class="tool-mark">✳</span><span>IMAGE TOOLS</span></div>
+            <div class="tool-actions"><label class="range-control"><span>Window</span><input id="windowSlider" type="range" min="1" max="1000" value="400" aria-label="Window width" /></label><label class="range-control level-control"><span>Level</span><input id="levelSlider" type="range" min="0" max="1000" value="500" aria-label="Window level" /></label><button class="tool-button" id="resetWindow">Reset window</button><button class="tool-button" id="invertButton">Invert <span class="toggle" id="invertToggle"></span></button><button class="tool-button" id="resetZoom">Reset view</button></div>
+          </div>
+        </section>
+
+        <section class="footnote"><div class="footnote-symbol">S.</div><p>Made for a clearer view.<br /><span>Medical images stay yours. Scanbox doesn’t send or store your files.</span></p><span class="footnote-tag">BUILT FOR THE MOMENT</span></section>
+      </main>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

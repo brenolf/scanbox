@@ -179,4 +179,6 @@ stage.addEventListener('dragleave', () => stage.classList.remove('drag-over'));
 stage.addEventListener('drop', (event) => { event.preventDefault(); stage.classList.remove('drag-over'); loadFiles([...event.dataTransfer.files]); });
 window.addEventListener('resize', resizeCanvas);
 window.addEventListener('keydown', (event) => { if (event.key === 'ArrowLeft') changeFile(-1); if (event.key === 'ArrowRight') changeFile(1); if (event.key === 'Escape') $('metadata').hidden = true; });
-resizeCanvas();
+const installedApp = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+if (installedApp) setAppView(true);
+else resizeCanvas();

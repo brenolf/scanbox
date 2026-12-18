@@ -1,13 +1,78 @@
 import dicomParser from 'dicom-parser';
+import openjpegWasmUrl from '@cornerstonejs/codec-openjpeg/wasm?url';
 import JSZip from 'jszip';
 import './style.css';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('imageCanvas');
 const context = canvas.getContext('2d', { willReadFrequently: true });
-const state = { files: [], index: 0, frames: [], frame: 0, pixels: null, rows: 0, columns: 0, samples: 1, bits: 16, signed: false, center: 0, width: 1, initialCenter: 0, initialWidth: 1, invert: false, zoom: 1, panX: 0, panY: 0, fit: 1, dragging: false, lastX: 0, lastY: 0, renderId: 0 };
+const state = { files: [], index: 0, frames: [], frame: 0, pixels: null, rows: 0, columns: 0, samples: 1, bits: 16, bitsStored: 16, signed: false, center: 0, width: 1, initialCenter: 0, initialWidth: 1, invert: false, zoom: 1, panX: 0, panY: 0, fit: 1, dragging: false, lastX: 0, lastY: 0, renderId: 0 };
 const getString = (dataset, tag) => { try { return dataset.string(tag)?.trim() || ''; } catch { return ''; } };
-const getNumber = (dataset, tag, fallback) => { const value = Number(getString(dataset, tag)); return Number.isFinite(value) ? value : fallback; };
+const getNumber = (dataset, tag, fallback) => {
+  const element = dataset.elements[tag];
+  let value;
+  if (element?.vr === 'US') value = dataset.uint16(tag);
+  else if (element?.vr === 'SS') value = dataset.int16(tag);
+  else if (element?.vr === 'UL') value = dataset.uint32(tag);
+  else if (element?.vr === 'SL') value = dataset.int32(tag);
+  else if (element?.vr === 'FL') value = dataset.float(tag);
+  else value = Number(getString(dataset, tag).split('\\')[0]);
+  return Number.isFinite(value) ? value : fallback;
+};
+let openjpegModule;
+async function getOpenJPEG() {
+  if (!openjpegModule) {
+    const { default: OpenJPEGJS } = await import('@cornerstonejs/codec-openjpeg');
+    openjpegModule = await OpenJPEGJS({ locateFile: (path) => path.endsWith('.wasm') ? openjpegWasmUrl : path });
+  }
+  return openjpegModule;
+}
+function getCompressedFrames(pixel, frameCount) {
+  const fragments = pixel.fragments || [];
+  if (frameCount === 1) return [fragments];
+  if (fragments.length === frameCount) return fragments.map((fragment) => [fragment]);
+  const offsets = pixel.basicOffsetTable || [];
+  if (offsets.length === frameCount) {
+    return offsets.map((offset, index) => {
+      const nextOffset = offsets[index + 1] ?? Infinity;
+      return fragments.filter((fragment) => fragment.offset >= offset && fragment.offset < nextOffset);
+    });
+  }
+  throw new Error('This multi-frame compressed image has no usable frame index.');
+}
+async function decodeJpeg2000(buffer, pixel, rows, columns, samples, frameCount, signed) {
+  const decoderModule = await getOpenJPEG();
+  const count = rows * columns * samples;
+  const all = new Float32Array(count * frameCount);
+  let frameIndex = 0;
+  for (const fragments of getCompressedFrames(pixel, frameCount)) {
+    if (!fragments.length) throw new Error('A compressed image frame is missing.');
+    const length = fragments.reduce((sum, fragment) => sum + fragment.length, 0);
+    const codestream = new Uint8Array(length);
+    let offset = 0;
+    for (const fragment of fragments) {
+      codestream.set(new Uint8Array(buffer, fragment.position, fragment.length), offset);
+      offset += fragment.length;
+    }
+    const decoder = new decoderModule.J2KDecoder();
+    decoder.getEncodedBuffer(codestream.length).set(codestream);
+    decoder.decode();
+    const info = decoder.getFrameInfo();
+    if (info.width !== columns || info.height !== rows || info.componentCount !== samples) throw new Error('The compressed image dimensions do not match the DICOM header.');
+    const decoded = decoder.getDecodedBuffer();
+    const bytesPerSample = decoded.byteLength / count;
+    if (![1, 2, 4].includes(bytesPerSample)) throw new Error('The JPEG 2000 decoder returned an unsupported pixel format.');
+    const values = new DataView(decoded.buffer, decoded.byteOffset, decoded.byteLength);
+    const frame = new Float32Array(count);
+    for (let index = 0; index < count; index++) {
+      const position = index * bytesPerSample;
+      frame[index] = bytesPerSample === 1 ? (signed ? values.getInt8(position) : values.getUint8(position)) : bytesPerSample === 2 ? (signed ? values.getInt16(position, true) : values.getUint16(position, true)) : (signed ? values.getInt32(position, true) : values.getUint32(position, true));
+    }
+    all.set(frame, frameIndex * count);
+    frameIndex++;
+  }
+  return all;
+}
 const toast = (message) => { const node = $('toast'); node.textContent = message; node.classList.add('visible'); clearTimeout(toast.timer); toast.timer = setTimeout(() => node.classList.remove('visible'), 3500); };
 
 $('openButton').onclick = () => $('fileInput').click();
@@ -80,27 +145,33 @@ async function loadFile() {
     const signed = getNumber(dataset, 'x00280103', 0) === 1;
     const frameCount = Math.max(1, getNumber(dataset, 'x00280008', 1));
     if (!rows || !columns) throw new Error('The image dimensions could not be read.');
-    if (pixel.encapsulatedPixelData) throw new Error('This compressed transfer syntax is not supported by the current browser decoder.');
     const count = rows * columns * samples;
-    const float = pixel.tag === 'x7fe00008' || pixel.tag === 'x7fe00009';
-    const bytesPerSample = float ? (pixel.tag === 'x7fe00009' ? 8 : 4) : bits / 8;
-    if (![1, 2, 4, 8].includes(bytesPerSample)) throw new Error(`${bits}-bit pixel data is not supported.`);
-    const start = pixel.dataOffset;
-    const values = new DataView(buffer, start, Math.min(pixel.length, buffer.byteLength - start));
+    const bitsStored = getNumber(dataset, 'x00280101', bits);
     const syntax = getString(dataset, 'x00020010');
-    const little = syntax !== '1.2.840.10008.1.2.2';
-    const readValue = (offset) => {
-      if (float) return bytesPerSample === 8 ? values.getFloat64(offset, little) : values.getFloat32(offset, little);
-      if (bytesPerSample === 1) return signed ? values.getInt8(offset) : values.getUint8(offset);
-      if (bytesPerSample === 2) return signed ? values.getInt16(offset, little) : values.getUint16(offset, little);
-      return signed ? values.getInt32(offset, little) : values.getUint32(offset, little);
-    };
-    const all = new Float32Array(count * frameCount);
-    for (let i = 0; i < all.length; i++) all[i] = readValue(i * bytesPerSample);
+    let all;
+    if (pixel.encapsulatedPixelData) {
+      if (!['1.2.840.10008.1.2.4.90', '1.2.840.10008.1.2.4.91'].includes(syntax)) throw new Error(`Compressed transfer syntax ${syntax || 'unknown'} is not supported.`);
+      all = await decodeJpeg2000(buffer, pixel, rows, columns, samples, frameCount, signed);
+    } else {
+      const float = pixel.tag === 'x7fe00008' || pixel.tag === 'x7fe00009';
+      const bytesPerSample = float ? (pixel.tag === 'x7fe00009' ? 8 : 4) : bits / 8;
+      if (![1, 2, 4, 8].includes(bytesPerSample)) throw new Error(`${bits}-bit pixel data is not supported.`);
+      const start = pixel.dataOffset;
+      const values = new DataView(buffer, start, Math.min(pixel.length, buffer.byteLength - start));
+      const little = syntax !== '1.2.840.10008.1.2.2';
+      const readValue = (offset) => {
+        if (float) return bytesPerSample === 8 ? values.getFloat64(offset, little) : values.getFloat32(offset, little);
+        if (bytesPerSample === 1) return signed ? values.getInt8(offset) : values.getUint8(offset);
+        if (bytesPerSample === 2) return signed ? values.getInt16(offset, little) : values.getUint16(offset, little);
+        return signed ? values.getInt32(offset, little) : values.getUint32(offset, little);
+      };
+      all = new Float32Array(count * frameCount);
+      for (let i = 0; i < all.length; i++) all[i] = readValue(i * bytesPerSample);
+    }
     const slope = getNumber(dataset, 'x00281053', 1);
     const intercept = getNumber(dataset, 'x00281052', 0);
     if (slope !== 1 || intercept !== 0) for (let i = 0; i < all.length; i++) all[i] = all[i] * slope + intercept;
-    state.rows = rows; state.columns = columns; state.samples = samples; state.bits = bits; state.signed = signed;
+    state.rows = rows; state.columns = columns; state.samples = samples; state.bits = bits; state.bitsStored = bitsStored; state.signed = signed;
     state.frames = Array.from({ length: frameCount }, (_, i) => all.subarray(i * count, (i + 1) * count));
     state.frame = 0; state.pixels = state.frames[0]; state.invert = getString(dataset, 'x00280004') === 'MONOCHROME1'; state.zoom = 1; state.panX = 0; state.panY = 0;
     const sortedPixels = samples === 1 ? [...state.pixels].filter(Number.isFinite).sort((a, b) => a - b) : [...state.pixels];
@@ -156,7 +227,7 @@ function render() {
     const low = state.center - state.width / 2; const invert = state.invert;
     for (let i = 0, p = 0; i < state.pixels.length; i += state.samples, p += 4) {
       if (state.samples > 1) {
-        const max = state.bits > 8 ? 65535 : 255;
+        const max = (2 ** state.bitsStored) - 1;
         data[p] = Math.round(255 * Math.max(0, Math.min(1, state.pixels[i] / max)));
         data[p + 1] = Math.round(255 * Math.max(0, Math.min(1, state.pixels[i + 1] / max)));
         data[p + 2] = Math.round(255 * Math.max(0, Math.min(1, state.pixels[i + 2] / max)));

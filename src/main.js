@@ -207,6 +207,7 @@ function zoomBy(factor, x, y) { if (!state.pixels) return; const old = state.zoo
 function setAppView(enabled) {
   const shell = document.querySelector('.app-shell');
   shell.classList.toggle('app-view', enabled);
+  $('openButtonLabel').textContent = enabled ? 'Open more scans' : 'Open scans';
   $('appViewButton').setAttribute('aria-label', enabled ? 'Exit app view' : 'Enter app view');
   $('appViewButton').title = enabled ? 'Exit app view' : 'App view';
   resizeCanvas();

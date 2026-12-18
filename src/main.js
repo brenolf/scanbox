@@ -1,4 +1,5 @@
 import dicomParser from 'dicom-parser';
+import JSZip from 'jszip';
 import './style.css';
 
 const $ = (id) => document.getElementById(id);
@@ -31,8 +32,35 @@ $('levelSlider').oninput = (event) => { state.center = state.initialCenter + (Nu
 $('invertButton').onclick = () => { state.invert = !state.invert; $('invertToggle').classList.toggle('on', state.invert); render(); };
 
 async function loadFiles(files) {
-  const sorted = files.filter((file) => file.size).sort((a, b) => numericName(a.name).localeCompare(numericName(b.name), undefined, { numeric: true }));
-  if (!sorted.length) return;
+  const expanded = [];
+  for (const file of files) {
+    if (!file.size) continue;
+    if (!file.name.toLowerCase().endsWith('.zip')) {
+      expanded.push(file);
+      continue;
+    }
+    try {
+      const archive = await JSZip.loadAsync(file);
+      const entries = Object.values(archive.files).filter((entry) => !entry.dir);
+      for (const entry of entries) {
+        const buffer = await entry.async('arraybuffer');
+        try {
+          const dataset = dicomParser.parseDicom(new Uint8Array(buffer));
+          if (dataset.elements.x7fe00010 || dataset.elements.x7fe00008 || dataset.elements.x7fe00009) {
+            expanded.push(new File([buffer], entry.name.split('/').pop(), { type: 'application/dicom' }));
+          }
+        } catch {}
+      }
+      if (!entries.length) toast(`${file.name} contains no files.`);
+    } catch {
+      toast(`Could not open ${file.name}. Make sure it is a valid ZIP archive.`);
+    }
+  }
+  const sorted = expanded.sort((a, b) => numericName(a.name).localeCompare(numericName(b.name), undefined, { numeric: true }));
+  if (!sorted.length) {
+    if (files.length) toast('No DICOM images found in the selected files or ZIP archive.');
+    return;
+  }
   state.files = sorted;
   state.index = 0;
   await loadFile();

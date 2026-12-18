@@ -9,7 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "dicom-parser": "^1.8.21"
+    "dicom-parser": "^1.8.21",
+    "jszip": "^3.10.2"
   },
   "devDependencies": {
     "vite": "^6.1.0"

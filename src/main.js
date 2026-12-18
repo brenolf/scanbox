@@ -44,6 +44,10 @@ function applyLocale() {
   $('closeInfo').setAttribute('aria-label', t('close'));
   $('appViewButton').title = document.querySelector('.app-shell').classList.contains('app-view') ? t('exitApp') : t('enterApp');
   $('appViewButton').setAttribute('aria-label', $('appViewButton').title);
+  $('viewerBrandHome').setAttribute('aria-label', t('home'));
+  $('appOpenLabel').textContent = t('openMore');
+  $('appOpenButton').setAttribute('aria-label', t('openMore'));
+  $('toolsClose').setAttribute('aria-label', t('close'));
   $('infoButton').title = t('showDetails');
   $('infoButton').setAttribute('aria-label', t('showDetails'));
   $('prevFile').setAttribute('aria-label', t('previousFile'));
@@ -56,6 +60,7 @@ function applyLocale() {
   $('zoomLabel').textContent = t('fit');
   $('toolsTitle').textContent = t('tools');
   $('toolsToggle').setAttribute('aria-label', t('tools'));
+  $('toolsToggle').title = t('tools');
   $('windowTitle').textContent = t('window');
   $('levelTitle').textContent = t('level');
   $('windowSlider').setAttribute('aria-label', t('windowWidth'));
@@ -67,7 +72,7 @@ function applyLocale() {
   $('reportLink').href = `mailto:breno@breno.io?subject=${encodeURIComponent(t('reportSubject'))}`;
   $('footerLead').textContent = t('footerLead');
   $('footerCopy').textContent = t('footerCopy');
-  $('openButtonLabel').textContent = document.querySelector('.app-shell').classList.contains('app-view') ? t('openMore') : t('open');
+  $('openButtonLabel').textContent = t('open');
 }
 const getString = (dataset, tag) => { try { return dataset.string(tag)?.trim() || ''; } catch { return ''; } };
 const getNumber = (dataset, tag, fallback) => {
@@ -139,13 +144,16 @@ async function decodeJpeg2000(buffer, pixel, rows, columns, samples, frameCount,
 const toast = (message) => { const node = $('toast'); node.textContent = message; node.classList.add('visible'); clearTimeout(toast.timer); toast.timer = setTimeout(() => node.classList.remove('visible'), 3500); };
 
 $('openButton').onclick = () => $('fileInput').click();
+$('appOpenButton').onclick = () => $('fileInput').click();
+$('viewerBrandHome').onclick = () => setAppView(false);
 $('emptyOpen').onclick = () => $('fileInput').click();
 $('folderButton').onclick = () => $('folderInput').click();
 $('fileInput').onchange = (event) => loadFiles([...event.target.files]);
 $('folderInput').onchange = (event) => loadFiles([...event.target.files]);
-$('infoButton').onclick = () => { $('metadata').hidden = !$('metadata').hidden; };
+$('infoButton').onclick = () => { $('toolsMenu').hidden = true; $('toolsToggle').setAttribute('aria-expanded', 'false'); $('metadata').hidden = !$('metadata').hidden; };
 $('appViewButton').onclick = toggleAppView;
 $('toolsToggle').onclick = toggleTools;
+$('toolsClose').onclick = () => { $('toolsMenu').hidden = true; $('toolsToggle').setAttribute('aria-expanded', 'false'); };
 $('closeInfo').onclick = () => { $('metadata').hidden = true; };
 $('prevFile').onclick = () => changeFile(-1);
 $('nextFile').onclick = () => changeFile(1);
@@ -248,7 +256,7 @@ async function loadFile() {
     } else { state.initialCenter = 0; state.initialWidth = 1; }
     state.center = state.initialCenter; state.width = state.initialWidth;
     $('windowSlider').value = 400; $('levelSlider').value = 500; $('invertToggle').classList.toggle('on', state.invert);
-    $('emptyState').hidden = true; $('imageHint').hidden = false;
+    $('emptyState').hidden = true; $('imageHint').hidden = false; $('fileBadge').hidden = false;
     $('fileName').textContent = file.name; $('fileMeta').textContent = `${columns} × ${rows} px · ${samples > 1 ? t('color') : getString(dataset, 'x00280004') || t('grayscale')}`;
     $('fileCounter').textContent = `${state.index + 1} / ${state.files.length}`;
     $('frameSlider').max = frameCount - 1; $('frameSlider').value = 0;
@@ -271,27 +279,22 @@ function zoomBy(factor, x, y) { if (!state.pixels) return; const old = state.zoo
 function setAppView(enabled) {
   const shell = document.querySelector('.app-shell');
   shell.classList.toggle('app-view', enabled);
-  $('openButtonLabel').textContent = enabled ? t('openMore') : t('open');
+  $('openButtonLabel').textContent = t('open');
+  $('appOpenLabel').textContent = t('openMore');
+  $('appOpenButton').setAttribute('aria-label', t('openMore'));
+  $('toolsMenu').hidden = true;
+  $('toolsToggle').setAttribute('aria-expanded', 'false');
   $('appViewButton').title = enabled ? t('exitApp') : t('enterApp');
   $('appViewButton').setAttribute('aria-label', $('appViewButton').title);
+  if (enabled) window.scrollTo(0, 0);
   resizeCanvas();
 }
 function toggleAppView() { setAppView(!document.querySelector('.app-shell').classList.contains('app-view')); }
 function toggleTools() {
-  const shell = document.querySelector('.app-shell');
-  const collapsed = shell.classList.toggle('tools-collapsed');
-  $('toolsToggle').setAttribute('aria-expanded', String(!collapsed));
+  $('metadata').hidden = true;
+  $('toolsMenu').hidden = !$('toolsMenu').hidden;
+  $('toolsToggle').setAttribute('aria-expanded', String(!$('toolsMenu').hidden));
 }
-const compactLandscape = window.matchMedia('(max-width: 1000px) and (max-height: 500px) and (orientation: landscape)');
-function updateCompactLandscape() {
-  const enabled = compactLandscape.matches;
-  const shell = document.querySelector('.app-shell');
-  shell.classList.toggle('compact-landscape', enabled);
-  shell.classList.toggle('tools-collapsed', enabled);
-  $('toolsToggle').setAttribute('aria-expanded', String(!enabled));
-}
-compactLandscape.addEventListener('change', updateCompactLandscape);
-updateCompactLandscape();
 function resizeCanvas() { const rect = $('imageStage').getBoundingClientRect(); const dpr = Math.min(window.devicePixelRatio || 1, 2); canvas.width = Math.round(rect.width * dpr); canvas.height = Math.round(rect.height * dpr); canvas.style.width = `${rect.width}px`; canvas.style.height = `${rect.height}px`; context.setTransform(dpr, 0, 0, dpr, 0, 0); render(); }
 function render() {
   if (!state.pixels) return;
@@ -329,7 +332,7 @@ stage.addEventListener('dragover', (event) => { event.preventDefault(); stage.cl
 stage.addEventListener('dragleave', () => stage.classList.remove('drag-over'));
 stage.addEventListener('drop', (event) => { event.preventDefault(); stage.classList.remove('drag-over'); loadFiles([...event.dataTransfer.files]); });
 window.addEventListener('resize', resizeCanvas);
-window.addEventListener('keydown', (event) => { if (event.key === 'ArrowLeft') changeFile(-1); if (event.key === 'ArrowRight') changeFile(1); if (event.key === 'Escape') $('metadata').hidden = true; });
+window.addEventListener('keydown', (event) => { if (event.key === 'ArrowLeft') changeFile(-1); if (event.key === 'ArrowRight') changeFile(1); if (event.key === 'Escape') { $('metadata').hidden = true; $('toolsMenu').hidden = true; $('toolsToggle').setAttribute('aria-expanded', 'false'); } });
 applyLocale();
 const installedApp = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 if (installedApp) setAppView(true);

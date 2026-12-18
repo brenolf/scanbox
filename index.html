@@ -35,11 +35,17 @@
         <section class="workspace" id="workspace" aria-label="Medical image viewer">
           <div class="viewer">
             <div class="viewer-top">
-              <div class="file-details"><span class="file-icon">▧</span><div><strong id="fileName">Ready when you are</strong><small id="fileMeta">Medical scan files · .dcm, .dicom, .zip</small></div></div>
-              <div class="viewer-actions"><button class="icon-button" id="appViewButton" aria-label="Enter app view" title="App view">⤢</button><button class="icon-button" id="infoButton" aria-label="Show image details" title="Image details">ⓘ</button></div>
+              <button class="viewer-brand" id="viewerBrandHome" aria-label="Scanbox home"><img src="./scanbox.svg" alt="" /><span>scanbox</span></button>
+              <div class="viewer-actions">
+                <button class="button button-orange app-open-button" id="appOpenButton"><span id="appOpenLabel">Open scans</span><span aria-hidden="true">＋</span></button>
+                <button class="icon-button" id="toolsToggle" aria-label="Image tools" aria-expanded="false" aria-controls="toolsMenu" title="Image tools">☰</button>
+                <button class="icon-button" id="infoButton" aria-label="Show image details" title="Image details">ⓘ</button>
+                <button class="icon-button app-view-toggle" id="appViewButton" aria-label="Enter app view" title="App view">⤢</button>
+              </div>
             </div>
             <div class="image-stage" id="imageStage" tabindex="0" aria-label="Image canvas">
               <canvas id="imageCanvas"></canvas>
+              <div class="file-badge" id="fileBadge" hidden><strong id="fileName">Ready when you are</strong><small id="fileMeta">Medical scan files · .dcm, .dicom, .zip</small></div>
               <div class="empty-state" id="emptyState">
                 <div class="empty-art"><div class="art-sun"></div><div class="art-ring"></div><div class="art-card"></div><span class="art-plus">+</span></div>
                 <h2 id="emptyTitle">Your image, in focus.</h2>
@@ -48,6 +54,7 @@
                 <span class="local-note"><span class="privacy-dot"></span> <span id="localNoteCopy">Processed locally in your browser</span></span>
               </div>
               <div class="image-hint" id="imageHint" hidden>Drag to pan <span>·</span> Scroll or pinch to zoom</div>
+              <aside class="tools-menu" id="toolsMenu" hidden><div class="tools-menu-heading"><strong id="toolsTitle">IMAGE TOOLS</strong><button id="toolsClose" aria-label="Close image tools">×</button></div><div class="tool-actions" id="toolActions"><label class="range-control"><span id="windowTitle">Window</span><input id="windowSlider" type="range" min="1" max="1000" value="400" aria-label="Window width" /></label><label class="range-control"><span id="levelTitle">Level</span><input id="levelSlider" type="range" min="0" max="1000" value="500" aria-label="Window level" /></label><button class="tool-button" id="resetWindow">Reset window</button><button class="tool-button" id="invertButton">Invert <span class="toggle" id="invertToggle"></span></button><button class="tool-button" id="resetZoom">Reset view</button><a class="tool-button report-link" id="reportLink" href="mailto:breno@breno.io?subject=Scanbox%20problem">Report a problem ↗</a></div></aside>
               <aside class="metadata" id="metadata" hidden><div class="metadata-heading"><span id="metadataTitle">IMAGE DETAILS</span><button id="closeInfo" aria-label="Close details">×</button></div><div id="metadataContent"></div></aside>
             </div>
             <div class="viewer-controls">
@@ -55,10 +62,6 @@
               <div class="control-group frame-control"><button class="control-button" id="prevFrame" aria-label="Previous frame">−</button><input id="frameSlider" type="range" min="0" max="0" value="0" aria-label="Image frame" /><button class="control-button" id="nextFrame" aria-label="Next frame">+</button><span class="counter" id="frameCounter">Frame — / —</span></div>
               <div class="control-group zoom-control"><button class="control-button" id="zoomOut" aria-label="Zoom out">−</button><span class="counter" id="zoomLabel">Fit</span><button class="control-button" id="zoomIn" aria-label="Zoom in">+</button></div>
             </div>
-          </div>
-          <div class="tool-strip">
-            <button class="tool-label tools-toggle" id="toolsToggle" aria-expanded="true" aria-controls="toolActions"><span class="tool-mark">✳</span><span id="toolsTitle">IMAGE TOOLS</span><span class="tools-chevron">⌄</span></button>
-            <div class="tool-actions" id="toolActions"><label class="range-control"><span id="windowTitle">Window</span><input id="windowSlider" type="range" min="1" max="1000" value="400" aria-label="Window width" /></label><label class="range-control level-control"><span id="levelTitle">Level</span><input id="levelSlider" type="range" min="0" max="1000" value="500" aria-label="Window level" /></label><button class="tool-button" id="resetWindow">Reset window</button><button class="tool-button" id="invertButton">Invert <span class="toggle" id="invertToggle"></span></button><button class="tool-button" id="resetZoom">Reset view</button><a class="tool-button report-link" id="reportLink" href="mailto:breno@breno.io?subject=Scanbox%20problem">Report a problem ↗</a></div>
           </div>
         </section>
 

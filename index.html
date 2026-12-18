@@ -19,7 +19,7 @@
         <a class="brand" href="#" aria-label="Scanbox home">
           <img src="./scanbox.svg" alt="" /><span>scanbox</span>
         </a>
-        <div class="privacy"><span class="privacy-dot"></span> PRIVATE BY DESIGN <span class="privacy-sep">·</span> FILES STAY ON THIS DEVICE</div>
+        <div class="privacy"><span class="privacy-dot"></span><span id="privacyCopy">PRIVATE BY DESIGN · FILES STAY ON THIS DEVICE</span></div>
         <button class="button button-dark header-open" id="openButton"><span id="openButtonLabel">Open scans</span><span class="open-arrow" aria-hidden="true">↗</span></button>
         <input id="fileInput" type="file" accept=".dcm,.dicom,.zip,application/dicom,application/zip" multiple hidden />
         <input id="folderInput" type="file" accept=".dcm,.dicom,.zip,application/dicom,application/zip" webkitdirectory multiple hidden />
@@ -27,12 +27,12 @@
 
       <main>
         <section class="intro">
-          <div class="eyebrow"><span>MEDICAL SCANS, MADE SIMPLE</span><span class="eyebrow-line"></span><span>PRIVATE BY DESIGN</span></div>
-          <h1>A closer look<br /><span>at your scans.</span></h1>
-          <p class="intro-copy">Explore images from your doctor, hospital, or imaging center.<br class="desktop-break" /> Browse your scans privately, right on your device.</p>
+          <div class="eyebrow"><span id="eyebrowMain">MEDICAL SCANS, MADE SIMPLE</span><span class="eyebrow-line"></span><span id="eyebrowPrivacy">PRIVATE BY DESIGN</span></div>
+          <h1 id="heroTitle">A closer look<br /><span>at your scans.</span></h1>
+          <p class="intro-copy" id="introCopy">Explore images from your doctor, hospital, or imaging center.<br class="desktop-break" /> Browse your scans privately, right on your device.</p>
         </section>
 
-        <section class="workspace" aria-label="DICOM image viewer">
+        <section class="workspace" id="workspace" aria-label="Medical image viewer">
           <div class="viewer">
             <div class="viewer-top">
               <div class="file-details"><span class="file-icon">▧</span><div><strong id="fileName">Ready when you are</strong><small id="fileMeta">Medical scan files · .dcm, .dicom, .zip</small></div></div>
@@ -42,13 +42,13 @@
               <canvas id="imageCanvas"></canvas>
               <div class="empty-state" id="emptyState">
                 <div class="empty-art"><div class="art-sun"></div><div class="art-ring"></div><div class="art-card"></div><span class="art-plus">+</span></div>
-                <h2>Your image, in focus.</h2>
-                <p>Open scan files from your device, or drop them here. ZIP archives work too.</p>
+                <h2 id="emptyTitle">Your image, in focus.</h2>
+                <p id="emptyDescription">Open scan files from your device, or drop them here. ZIP archives work too.</p>
                 <div class="empty-actions"><button class="button button-orange" id="emptyOpen">Choose a file</button><button class="button button-outline" id="folderButton">Open a folder</button></div>
-                <span class="local-note"><span class="privacy-dot"></span> Processed locally in your browser</span>
+                <span class="local-note"><span class="privacy-dot"></span> <span id="localNoteCopy">Processed locally in your browser</span></span>
               </div>
               <div class="image-hint" id="imageHint" hidden>Drag to pan <span>·</span> Scroll or pinch to zoom</div>
-              <aside class="metadata" id="metadata" hidden><div class="metadata-heading">IMAGE DETAILS <button id="closeInfo" aria-label="Close details">×</button></div><div id="metadataContent"></div></aside>
+              <aside class="metadata" id="metadata" hidden><div class="metadata-heading"><span id="metadataTitle">IMAGE DETAILS</span><button id="closeInfo" aria-label="Close details">×</button></div><div id="metadataContent"></div></aside>
             </div>
             <div class="viewer-controls">
               <div class="control-group file-nav"><button class="control-button" id="prevFile" aria-label="Previous file">←</button><button class="control-button" id="nextFile" aria-label="Next file">→</button><span class="counter" id="fileCounter">No scan loaded</span></div>
@@ -57,12 +57,12 @@
             </div>
           </div>
           <div class="tool-strip">
-            <div class="tool-label"><span class="tool-mark">✳</span><span>IMAGE TOOLS</span></div>
-            <div class="tool-actions"><label class="range-control"><span>Window</span><input id="windowSlider" type="range" min="1" max="1000" value="400" aria-label="Window width" /></label><label class="range-control level-control"><span>Level</span><input id="levelSlider" type="range" min="0" max="1000" value="500" aria-label="Window level" /></label><button class="tool-button" id="resetWindow">Reset window</button><button class="tool-button" id="invertButton">Invert <span class="toggle" id="invertToggle"></span></button><button class="tool-button" id="resetZoom">Reset view</button><a class="tool-button report-link" href="mailto:breno@breno.io?subject=Scanbox%20problem">Report a problem ↗</a></div>
+            <button class="tool-label tools-toggle" id="toolsToggle" aria-expanded="true" aria-controls="toolActions"><span class="tool-mark">✳</span><span id="toolsTitle">IMAGE TOOLS</span><span class="tools-chevron">⌄</span></button>
+            <div class="tool-actions" id="toolActions"><label class="range-control"><span id="windowTitle">Window</span><input id="windowSlider" type="range" min="1" max="1000" value="400" aria-label="Window width" /></label><label class="range-control level-control"><span id="levelTitle">Level</span><input id="levelSlider" type="range" min="0" max="1000" value="500" aria-label="Window level" /></label><button class="tool-button" id="resetWindow">Reset window</button><button class="tool-button" id="invertButton">Invert <span class="toggle" id="invertToggle"></span></button><button class="tool-button" id="resetZoom">Reset view</button><a class="tool-button report-link" id="reportLink" href="mailto:breno@breno.io?subject=Scanbox%20problem">Report a problem ↗</a></div>
           </div>
         </section>
 
-        <section class="footnote"><div class="footnote-symbol">S.</div><p>Made for a clearer view.<br /><span>Medical images stay yours. Scanbox doesn’t send or store your files.</span></p><span class="footnote-tag">BUILT FOR THE MOMENT</span></section>
+        <section class="footnote"><div class="footnote-symbol">S.</div><p><span id="footerLead">Made for a clearer view.</span><br /><span id="footerCopy">Medical images stay yours. Scanbox doesn’t send or store your files.</span></p><span class="footnote-tag">BUILT FOR THE MOMENT</span></section>
       </main>
     </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>

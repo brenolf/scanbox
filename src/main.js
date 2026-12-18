@@ -15,6 +15,7 @@ $('folderButton').onclick = () => $('folderInput').click();
 $('fileInput').onchange = (event) => loadFiles([...event.target.files]);
 $('folderInput').onchange = (event) => loadFiles([...event.target.files]);
 $('infoButton').onclick = () => { $('metadata').hidden = !$('metadata').hidden; };
+$('focusButton').onclick = toggleFocus;
 $('closeInfo').onclick = () => { $('metadata').hidden = true; };
 $('prevFile').onclick = () => changeFile(-1);
 $('nextFile').onclick = () => changeFile(1);
@@ -102,6 +103,32 @@ function changeFile(delta) { const next = state.index + delta; if (next < 0 || n
 function resetWindow() { state.center = state.initialCenter; state.width = state.initialWidth; $('windowSlider').value = 400; $('levelSlider').value = 500; render(); }
 function resetZoom() { state.zoom = 1; state.panX = 0; state.panY = 0; render(); }
 function zoomBy(factor, x, y) { if (!state.pixels) return; const old = state.zoom; state.zoom = Math.max(.2, Math.min(10, state.zoom * factor)); if (x !== undefined) { state.panX = x - (x - state.panX) * state.zoom / old; state.panY = y - (y - state.panY) * state.zoom / old; } render(); }
+async function toggleFocus() {
+  const shell = document.querySelector('.app-shell');
+  if (shell.classList.contains('focus-mode')) {
+    shell.classList.remove('focus-mode');
+    if (document.fullscreenElement === shell) await document.exitFullscreen();
+    $('focusButton').setAttribute('aria-label', 'Enter focus mode');
+    $('focusButton').title = 'Focus mode';
+  } else {
+    shell.classList.add('focus-mode');
+    $('focusButton').setAttribute('aria-label', 'Exit focus mode');
+    $('focusButton').title = 'Exit focus mode';
+    if (shell.requestFullscreen) {
+      try { await shell.requestFullscreen(); } catch {}
+    }
+  }
+  resizeCanvas();
+}
+document.addEventListener('fullscreenchange', () => {
+  const shell = document.querySelector('.app-shell');
+  if (document.fullscreenElement !== shell && shell.classList.contains('focus-mode')) {
+    shell.classList.remove('focus-mode');
+    $('focusButton').setAttribute('aria-label', 'Enter focus mode');
+    $('focusButton').title = 'Focus mode';
+  }
+  resizeCanvas();
+});
 function resizeCanvas() { const rect = $('imageStage').getBoundingClientRect(); const dpr = Math.min(window.devicePixelRatio || 1, 2); canvas.width = Math.round(rect.width * dpr); canvas.height = Math.round(rect.height * dpr); canvas.style.width = `${rect.width}px`; canvas.style.height = `${rect.height}px`; context.setTransform(dpr, 0, 0, dpr, 0, 0); render(); }
 function render() {
   if (!state.pixels) return;

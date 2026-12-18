@@ -12,7 +12,7 @@
     <div class="app-shell">
       <header class="topbar">
         <a class="brand" href="#" aria-label="Scanbox home">
-          <img src="/scanbox.svg" alt="" /><span>scanbox</span>
+          <img src="./scanbox.svg" alt="" /><span>scanbox</span>
         </a>
         <div class="privacy"><span class="privacy-dot"></span> PRIVATE BY DESIGN <span class="privacy-sep">·</span> FILES STAY ON THIS DEVICE</div>
         <button class="button button-dark header-open" id="openButton">Open scans <span aria-hidden="true">↗</span></button>
@@ -31,7 +31,7 @@
           <div class="viewer">
             <div class="viewer-top">
               <div class="file-details"><span class="file-icon">▧</span><div><strong id="fileName">Ready when you are</strong><small id="fileMeta">DICOM files · .dcm, .dicom</small></div></div>
-              <button class="icon-button" id="infoButton" aria-label="Show image details" title="Image details">ⓘ</button>
+              <div class="viewer-actions"><button class="icon-button" id="focusButton" aria-label="Enter focus mode" title="Focus mode">⛶</button><button class="icon-button" id="infoButton" aria-label="Show image details" title="Image details">ⓘ</button></div>
             </div>
             <div class="image-stage" id="imageStage" tabindex="0" aria-label="Image canvas">
               <canvas id="imageCanvas"></canvas>
